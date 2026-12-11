@@ -4,6 +4,11 @@ Personal collection of [Claude Agent Skills](https://support.claude.com/en/artic
 
 Skills are grouped by category folder. [`yt_research_for_cc/`](yt_research_for_cc/README.md) has its own README covering that pipeline's dependencies; the other categories don't have one — check the individual skill's `SKILL.md` for what it needs.
 
+## Capabilities
+
+- `agent-skills`: Personal collection of Claude Agent Skills grouped by category
+- `repo-maintenance-loops`: Bounded unattended loops for backlog, deduplication and dependency work
+
 ## Categories
 
 ### [`my_loops/`](my_loops) — autonomous repo-maintenance loops
