@@ -5,6 +5,10 @@ Format: Added / Changed / Deprecated / Removed / Fixed / Security, newest first.
 
 ## [Unreleased]
 ### Changed
+- `dev_practices/project-expert` v2.2.0 — reuses recorded answers: the
+  routing rule checks the log before asking the user and never asks them to
+  repeat an answer as a PR comment; harvest's `[stated]` needs a locator that
+  shows the user wrote it, not a comment under a login agents share.
 - `dev_practices/project-expert` v2.1.0 — commits every document the pack
   cites into the repo as Markdown (a chat link is not a readable source);
   acceptance checks each citation resolves. Pulled from the claude.ai account copy.

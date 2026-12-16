@@ -59,7 +59,7 @@ verified from a trail without the user's words.
 
 | Tag | Only when |
 |---|---|
-| `[stated]` | A quoted source in the user's own words: their PR approval or comment, a remind-me decision that records their statement, a card comment by them. Put the quote and locator in `Source`. |
+| `[stated]` | A quoted source in the user's own words, with a locator that shows they wrote it: a chat turn or decision-card answer read by its id, a remind-me decision that quotes them and carries such a locator, a board comment under their own human identity, or a PR approval or comment only when that login is theirs alone (step 1). Put the quote and locator in `Source`. |
 | `[default]` | Anything settled by an agent (Dottius, a thread) or a review, or by the user's words you can't quote. |
 | `[open]` | Untraceable: asserted somewhere, no source found. |
 

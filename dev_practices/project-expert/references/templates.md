@@ -216,9 +216,15 @@ copy the file's text anywhere.
 - ANSWER: act on it; the source is cited.
 - ESCALATE: ask the user exactly that block: question, options,
   recommendation. Nothing more.
-- When the user answers, pass the answer to the expert to record.
-  Don't write DECISIONS.md or remind-me yourself; one writer keeps each
-  answer recorded exactly once.
+- Before asking the user, check the log: an answer already recorded with
+  their words and where they said them (a chat turn or decision-card answer
+  read by its id, not a comment under a login agents share) is cited and
+  reused. Ask only when there is none, it can't be read or doesn't match, or
+  the question changes scope, cost or the options they chose between. Never
+  ask the user to repeat an answer somewhere else, such as a PR comment.
+- When the user answers, pass the answer and where they gave it to the
+  expert to record. Don't write DECISIONS.md or remind-me yourself; one
+  writer keeps each answer recorded exactly once.
 - Non-blocking? Take the expert's recommendation, keep going, and add the
   question to the pack's OPEN_QUESTIONS.md.
 ```

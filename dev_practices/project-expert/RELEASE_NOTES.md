@@ -6,6 +6,20 @@ this log tracks commits against `main`.
 
 ---
 
+## v2.2.0 — Reuse recorded answers
+**2026-12-16**
+
+- **Changed:** harvest's `[stated]` row needs a locator that shows the user
+  wrote it: a chat turn or decision-card answer read by its id, a remind-me
+  decision that quotes them with such a locator, or a board comment under their
+  own identity. A PR approval or comment counts only when that login is the
+  user's alone, since agents often post under the owner's login.
+- **Added:** the CLAUDE.md routing rule checks the log before asking the user,
+  reuses an answer already recorded with a locator, and never asks the user to
+  repeat an answer somewhere else, such as a PR comment.
+
+---
+
 ## v2.1.0 — Commit what the pack cites
 **2026-11-12**
 

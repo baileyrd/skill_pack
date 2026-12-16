@@ -15,7 +15,7 @@ compatibility: >-
   Best with the rusty-remind-me MCP server and GitHub access (gh or a connected repo). Without
   them it still produces the pack as files to drop into the repo. WebFetch is optional.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # project-expert
