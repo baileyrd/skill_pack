@@ -5,6 +5,10 @@ Format: Added / Changed / Deprecated / Removed / Fixed / Security, newest first.
 
 ## [Unreleased]
 ### Changed
+- `dev_practices/project-expert` v2.3.0 — log first: decisions and questions
+  go to remind-me's numbered log, and the pack's DECISIONS.md and
+  OPEN_QUESTIONS.md are sealed exports of it; without remind-me the skill says
+  so and leaves an open question to switch the pack later.
 - `dev_practices/project-expert` v2.2.0 — reuses recorded answers: the
   routing rule checks the log before asking the user and never asks them to
   repeat an answer as a PR comment; harvest's `[stated]` needs a locator that

@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Ok write me a prompt to stand this up in Claude Code. Repo will be baileyrd/tick_digest, doesn't exist yet.",
-      "expected_output": "docs/handoff pack (SPEC, DECISIONS with correct provenance tags, QA, OPEN_QUESTIONS incl. weekends), CLAUDE.md block, <=6-line kickoff prompt; no repo push since repo doesn't exist; timezone/DST handled as an answered or default item",
+      "expected_output": "docs/handoff pack (SPEC, DECISIONS with correct provenance tags, QA, OPEN_QUESTIONS incl. weekends), CLAUDE.md block, <=6-line kickoff prompt; no repo push since repo doesn't exist; timezone/DST handled as an answered or default item; remind-me is not connected, so the pack is the hand-written fallback and OPEN_QUESTIONS.md opens with the item asking to switch it to the remind-me export",
       "files": [
         "inputs/design-chat.md"
       ]

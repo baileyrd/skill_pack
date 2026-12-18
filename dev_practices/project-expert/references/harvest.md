@@ -37,7 +37,7 @@ tops it up later.
    | Merged PRs + reviews | Cloud `gh` often fails on GraphQL (403), so use REST: `gh api 'repos/<o>/<r>/pulls?state=closed'` (keep `merged_at`), then per PR `pulls/N/reviews`, `pulls/N/comments`, `issues/N/comments`. Local `gh pr list --state merged --json ...` works too. No gh: GitHub MCP `list_pull_requests` and `pull_request_read`. |
    | remind-me | `remind_me_search` with a `query` (project name) plus tags `[<slug>]`, `include_raw: true`; the tool rejects `include_raw`/`detail` without a query. Results are trimmed to a token budget: fetch the trimmed ids with `remind_me_get`. Keep `written_by` and the memory id. Filter results to this project; a `project-expert` tag also matches skill-development memories. Discount memories written by earlier runs of this skill. |
    | Design chat | `WebFetch` the link. A share page that renders without the conversation is unread: say so, don't infer it. No link given? Try `recent_chats` / `conversation_search` if those tools exist, else `unknown`. |
-   | Existing decision log | A found `DECISIONS.md` or ADR folder is the source: point to it, keep its numbering. |
+   | Existing decision log | A found `DECISIONS.md`, ADR folder or remind-me log for the project is a source. Entries already logged are cited, not logged again; a file's own numbers go in each new entry's `source`. |
    | Board | `board_list` ignores some filters and can return every card; filter by `.project` yourself. Try both `_` and `-` project spellings. |
    | Cards | `board_list` for the project, `card_get` for each card; take comments and the actor. |
 
@@ -45,11 +45,13 @@ tops it up later.
    scope cut. Skip chatter and status.
 4. **Tag** each candidate by provenance (next section).
 5. **Resolve** overlaps by precedence (next section).
-6. **Write** the pack with a `Source` column on every DECISIONS row (see
-   templates). QA is seeded only from questions the sources settle (below).
-7. **Persist.** `remind_me_add` only `[stated]` rows not already stored (search
-   first). Open items as `action_item`, tags `[<slug>, open-question]`. Add one
-   `fact` for the run: date, sha, sources read, counts per tag.
+6. **Log** every candidate not already logged, as SKILL.md § Log first says:
+   the tag in `metadata.tag`, the locator (and for `[stated]` the quote) in
+   `metadata.source`, `[open]` items as questions. Add one `fact` for the run:
+   date, sha, sources read, counts per tag.
+7. **Write** the pack: SPEC.md and QA.md by hand (QA seeded only from questions
+   the sources settle, below), DECISIONS.md and OPEN_QUESTIONS.md rendered from
+   the log (templates). No remind-me: the fallback files with a `Source` column.
 8. **Deliver** as core procedure steps 7 and 8 (PR, acceptance).
 
 ## Provenance and precedence
@@ -69,8 +71,8 @@ unless it quotes them.
 
 Precedence: **code and repo docs beat memory; a newer decision beats an older
 one.** The row follows precedence and cites the winning source. Every conflict
-(two sources disagree) is also logged in OPEN_QUESTIONS with both sources, so
-the user sees it. Keep the superseded row; the new row says `supersedes D<n>`.
+(two sources disagree) is also logged as a question with both sources, so the
+user sees it. Keep the superseded decision; the new one carries `supersedes`.
 
 ## Large and merged projects
 
@@ -97,10 +99,12 @@ Use when the pack exists and the project has moved on. SPEC.md carries
    `board_events` after `<date>`. If `<sha>` is gone (force-push), use the date
    alone and say so.
 2. Tag and resolve candidates exactly as in harvest.
-3. **Append** new D-rows, continuing the numbering. A candidate whose locator
-   is already in a row's `Source` is skipped. A newer decision on an existing
-   row's subject is a new row saying `supersedes D<n>`. Conflicts go to
-   OPEN_QUESTIONS.
-4. **Never rewrite** an existing row, its tag included. The one in-place edit
-   is the `Harvested:` line, set to today's date and the current HEAD sha.
-5. Persist and deliver as harvest steps 7 and 8; the PR is titled "refresh".
+3. **Log** new candidates (SKILL.md § Log first). A candidate whose locator
+   is already an entry's `source` is skipped. A newer decision on a logged
+   subject is a new decision with `supersedes`. Conflicts are logged as
+   questions.
+4. **Never rewrite** a logged entry, its tag included. Regenerate DECISIONS.md
+   and OPEN_QUESTIONS.md; a hand-written pack not yet switched gets index rows
+   instead. The one hand edit is the `Harvested:` line, set to today's date and
+   the current HEAD sha.
+5. Deliver as harvest step 8; the PR is titled "refresh".
