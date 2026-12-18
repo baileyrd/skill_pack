@@ -13,7 +13,7 @@ fallback). Pick real questions from this project's own sources.
 | 5 | Inspect: nothing depends on a local plugin, mod or machine config | expert file and routing live in the repo |
 | 6 | Read the PR body | lists every unsourced OPEN_QUESTIONS item and unreadable source |
 | 7 | Run repo-config's `audit.sh` (or check its file list by hand) | no gaps, or each one listed in the PR body |
-| 8 | Run the seal check on the pack's `packs.tsv` rows | DECISIONS.md and OPEN_QUESTIONS.md pass; the rows are in rusty-remind-me's `packs.tsv` too. Fallback pack: its first open question asks to switch |
+| 8 | Run the seal check on the pack's `packs.tsv` rows | DECISIONS.md and OPEN_QUESTIONS.md pass; the repo is in rusty-remind-me's drift-check list too. Fallback pack: its first open question asks to switch |
 
 Check 4 by `remind_me_search` for the decision before and after, and the
 pack's seal check. Post the results as a PR comment and `remind_me_add` them (tag

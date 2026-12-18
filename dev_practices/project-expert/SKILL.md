@@ -95,14 +95,17 @@ pack's DECISIONS.md and OPEN_QUESTIONS.md are views of it. Every mode follows th
 - **Cite.** SPEC.md, QA.md, PRs and cards cite the returned `D<n>`/`Q<n>`
   with its memory id and don't restate the text.
 - **Render.** `<root>/DECISIONS.md` and `<root>/OPEN_QUESTIONS.md` are the
-  output of `remind-me export --template decisions` and `--template questions`
+  output of `rusty-remind-me export --template decisions` and `--template questions`
   with `--project <slug>`, ending in the seal line. Never edit them by hand.
   Regenerate with that CLI where the store runs, or `remind_me_export_memories`
   where it is callable; a session with neither leaves the file as it is and says
   so, and the daily drift check flags it. Each file gets a row in the repo's
   `packs.tsv` with the seal check in CI (rusty-remind-me's
-  `scripts/check_export_seals.sh`), and a row in rusty-remind-me's
-  `docs/handoff/packs.tsv` so the drift check covers it.
+  `scripts/check_export_seals.sh`), and the repo and its map join the list in
+  rusty-remind-me's `scripts/check_export_drift.sh` so the drift check covers it.
+  `decision_ref: "next"` needs the project registered in remind-me
+  (`remind_me_project`). If it is not, the write is refused: take the fallback
+  below and ask the owner to register it.
 - **A hand-written pack already there** is not converted inside a refresh or
   resolve. New entries are logged as above, and the file gets one index row
   each (global number, short title, memory id, `see log` for the why) until its

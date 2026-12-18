@@ -58,15 +58,16 @@ Tags: [stated] [default] [open].
 Generated, never written by hand (SKILL.md § Log first):
 
 ```text
-remind-me export --template decisions --project <slug> > <root>/DECISIONS.md
-remind-me export --template questions --project <slug> > <root>/OPEN_QUESTIONS.md
+rusty-remind-me export --template decisions --project <slug> > <root>/DECISIONS.md
+rusty-remind-me export --template questions --project <slug> > <root>/OPEN_QUESTIONS.md
 ```
 
 Each file names its source in the header and ends in a seal line
 (`<!-- remind-me sha256:…; verify: sed '$d' FILE | sha256sum -->`). Add both to
 the repo's `packs.tsv` (`repo`, `path`, `project`, `template`, optional
 `filter`), copy rusty-remind-me's `scripts/check_export_seals.sh` and run it in
-CI, and add the same rows to rusty-remind-me's `docs/handoff/packs.tsv`.
+CI, and add the repo and its map to the list in rusty-remind-me's
+`scripts/check_export_drift.sh` so the daily drift check reads it.
 
 ### Fallback: no remind-me
 
@@ -196,7 +197,7 @@ Skip this when the answer is already logged or a QA entry: cite it, add nothing.
   Never pick a number. To confirm or replace a decision, log a new one with
   `supersedes: [<memory id>]`; never update an old one.
 - **The pack files.** A DECISIONS.md or OPEN_QUESTIONS.md whose header says it
-  is generated is never edited: regenerate it if you can (`remind-me export
+  is generated is never edited: regenerate it if you can (`rusty-remind-me export
   --template decisions` or `questions`, `--project <slug>`), else leave it and
   say so; the drift check flags it. A hand-written
   file not yet switched is an index: append one row with the global number, a

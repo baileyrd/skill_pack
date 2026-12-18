@@ -52,11 +52,11 @@ inline-path	dev_practices/project-expert/SKILL.md	.claude/agents/
 inline-path	dev_practices/project-expert/SKILL.md	.claude/agents/project-expert.md
 
 # rusty-remind-me paths: § Log first points the pack at the seal-check script
-# and the drift-check map in the rusty-remind-me repo, not this one.
+# and the drift-check script in the rusty-remind-me repo, not this one.
 inline-path	dev_practices/project-expert/SKILL.md	scripts/check_export_seals.sh
-inline-path	dev_practices/project-expert/SKILL.md	docs/handoff/packs.tsv
+inline-path	dev_practices/project-expert/SKILL.md	scripts/check_export_drift.sh
 inline-path	dev_practices/project-expert/references/templates.md	scripts/check_export_seals.sh
-inline-path	dev_practices/project-expert/references/templates.md	docs/handoff/packs.tsv
+inline-path	dev_practices/project-expert/references/templates.md	scripts/check_export_drift.sh
 
 # Workspace paths: my-skill-creator's own docs describe the evals/evals.json
 # that a skill being drafted gets, in that skill's directory. They became
