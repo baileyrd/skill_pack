@@ -8,14 +8,15 @@ description: >-
   without a pack and with or without a design chat. Audits the repo with repo-config and fills
   its gaps in the same PR. Handoff mode builds from a chat; harvest mode
   from repo docs, merged PRs, remind-me and cards; refresh appends; resolve answers Claude Code's
-  open questions. Cloud-safe, monorepo-aware, points at an existing decision log instead of
-  copying it. Formerly project-handoff. Use for "hand this off", "build an expert for X",
+  open questions. Cloud-safe, monorepo-aware. Decisions and questions are logged in remind-me
+  first; the pack's DECISIONS.md and OPEN_QUESTIONS.md are sealed exports of that log, so
+  nobody hand-writes them. Formerly project-handoff. Use for "hand this off", "build an expert for X",
   "harvest X", "apply project-handoff to X", "stop relaying questions between sessions".
 compatibility: >-
   Best with the rusty-remind-me MCP server and GitHub access (gh or a connected repo). Without
   them it still produces the pack as files to drop into the repo. WebFetch is optional.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # project-expert
@@ -79,6 +80,42 @@ may be trimmed, not reworded.
 - **Escalation** is three tiers (answer, default, escalate); the expert is the
   single writer of settled answers. Use the template's wording as is.
 
+## Log first
+
+remind-me's numbered log is the one home of decisions and open questions; the
+pack's DECISIONS.md and OPEN_QUESTIONS.md are views of it. Every mode follows this.
+
+- **Write.** `remind_me_add` with `project: <slug>`, tags `[<slug>]` and
+  metadata `tag` (`stated`, `agreed` or `default`), `source` (the locator, and
+  for `stated` the user's quote) and `rationale`. A decision: `memory_type:
+  decision`, `decision_ref: "next"`, `rejected` when options were weighed,
+  `answers` for each question it settles. A question: `memory_type: question`,
+  `question_ref: "next"`, `blocking` (`y` or `n`). Search first: an entry
+  already logged is cited, never logged again. Never pick a number.
+- **Cite.** SPEC.md, QA.md, PRs and cards cite the returned `D<n>`/`Q<n>`
+  with its memory id and don't restate the text.
+- **Render.** `<root>/DECISIONS.md` and `<root>/OPEN_QUESTIONS.md` are the
+  output of `remind-me export --template decisions` and `--template questions`
+  with `--project <slug>`, ending in the seal line. Never edit them by hand.
+  Regenerate with that CLI where the store runs, or `remind_me_export_memories`
+  where it is callable; a session with neither leaves the file as it is and says
+  so, and the daily drift check flags it. Each file gets a row in the repo's
+  `packs.tsv` with the seal check in CI (rusty-remind-me's
+  `scripts/check_export_seals.sh`), and a row in rusty-remind-me's
+  `docs/handoff/packs.tsv` so the drift check covers it.
+- **A hand-written pack already there** is not converted inside a refresh or
+  resolve. New entries are logged as above, and the file gets one index row
+  each (global number, short title, memory id, `see log` for the why) until its
+  own switch PR folds in what the log lacks and replaces it with the export.
+- **No remind-me, or the write refused** (an unregistered project, a missing
+  field): say so in the reply and the PR body. A new pack is hand-written in the
+  templates' fallback format, numbered locally (with an existing decision log,
+  DECISIONS.md is a short pointer to it that keeps its numbering), and its OPEN_QUESTIONS.md opens
+  with `- [ ] remind-me unavailable: log these entries and switch the pack to
+  the export (project-expert § Log first)`. An existing generated pack gets no
+  hand row: return the entry as `UNLOGGED:` with its source for the next
+  session with remind-me.
+
 ## Core procedure
 
 1. **Fork: repo config, then pack.** No repo (the request, remind-me and the
@@ -87,7 +124,7 @@ may be trimmed, not reworded.
    it for a README-only repo) is filled by repo-config on the handoff branch
    before the pack, answering its questions from the sources so it asks only what
    they leave open; it adapts existing files, never overwrites. A new ADR folder
-   becomes the existing decision log (DECISIONS.md points at it). No repo-config
+   becomes the existing decision log (its decisions are logged as § Log first). No repo-config
    installed: list the gaps in the PR body, don't hand-write the set. Then: is
    there already a pack? Before any sweep, glob
    `**/handoff/SPEC.md` and `.claude/agents/*-expert.md`, then check what is not
@@ -109,7 +146,7 @@ may be trimmed, not reworded.
    | slug, repo | repo name; the current repo |
    | pack root | `docs/handoff/`; monorepo `<project dir>/handoff/` |
    | scope globs | `**`; monorepo: project paths only (board `board_projects`, trying `_` and `-` spellings and using the key with cards; manifests; the user's list) |
-   | existing decision log | search `DECISIONS.md`, ADR folders; found means point, don't copy |
+   | existing decision log | search `DECISIONS.md`, ADR folders, the project's remind-me log; found means fold, don't fork |
    | design chat link | from the request, else `unknown`; never invent one |
    | remind-me tags / entity | `[<slug>]`, `{kind: project, name}`, plus `project-expert` |
    | reviewer | from the request, else none |
@@ -123,9 +160,9 @@ may be trimmed, not reworded.
    Answers become `[stated]`. If nothing qualifies, ask nothing.
 5. **Write the pack** from [references/templates.md](references/templates.md):
    SPEC.md (first lines `Design chat:` link and `remind-me tag:`), DECISIONS.md,
-   QA.md, OPEN_QUESTIONS.md, the expert file, the routing row. With an existing
-   decision log, DECISIONS.md is a short pointer: the log's path, its numbering
-   (kept; new rows continue it) and where new rows go. QA.md holds
+   QA.md, OPEN_QUESTIONS.md, the expert file, the routing row. DECISIONS.md and
+   OPEN_QUESTIONS.md are rendered after step 6 (§ Log first). An existing ADR
+   folder or log keeps its own numbers as each entry's `source`. QA.md holds
    pre-answered questions, each citing its source, only what sources settle.
    Keep volatile facts (test counts, board state) out unless re-verified. Keep
    it terse: the pack is searched, not read.
@@ -139,18 +176,19 @@ may be trimmed, not reworded.
    and the PR body as unreadable; never leave a reference that points outside the repo.
 6. **Persist to remind-me** (skip if absent and say so). Handoff: one
    `remind_me_auto_capture` of the full dialog, tags `[<slug>, project-expert]`,
-   `metadata.chat_url`; that is the end-of-chat capture. Then `remind_me_add`
-   each `[stated]`/`[agreed]` decision (`memory_type: decision`,
-   `metadata.rationale`; search first) and each `[open]` as `action_item`, tags
-   `[<slug>, open-question]`. Leave `[default]`s and QA in the pack only, since
-   storing them hardens choices nobody made. Harvest also adds one `fact`: date,
-   sha, sources read, counts per tag.
+   `metadata.chat_url`; that is the end-of-chat capture. Then log every
+   decision, `[default]` included, and every `[open]` item as a question, as
+   § Log first says; the `default` tag keeps a default revisable. Render
+   DECISIONS.md and OPEN_QUESTIONS.md and add their `packs.tsv` rows. QA stays
+   in the pack only. Harvest also adds one `fact`: date, sha, sources read,
+   counts per tag.
 7. **Deliver.** Reachable repo: branch `handoff/<slug>` from the default branch,
    or from the unmerged docs branch that holds the decision log (say so in the
    PR). One PR, the repo's PR template if any. Request the named reviewer; the PR
    author can't be one, so with none named say in the body that review is needed. The body lists
-   the intake `[default]`s, every unreadable source, and **every OPEN_QUESTIONS
-   item you could not source**. `remind_me_add` the PR (opened, branch, why).
+   the intake `[default]`s, every unreadable source, **every OPEN_QUESTIONS
+   item you could not source**, and how the two files were rendered (or that
+   remind-me was unavailable). `remind_me_add` the PR (opened, branch, why).
    No repo yet: `SendUserFile` (offer to create the repo; don't unasked).
    Handoff mode ends with a kickoff prompt of at most 6 lines pointing at
    `<root>/` and the first slice; the files are the source of truth.
@@ -178,7 +216,8 @@ Sweeps are tag + `query`; trimmed results are fetched with `remind_me_get`.
 ## Refresh mode
 
 Pack exists. Re-harvest only what changed since `Harvested: <date> @ <sha>`;
-append D-rows, never edit one. Handled in harvest.md.
+log new decisions (§ Log first) and regenerate, never edit a row. Handled in
+harvest.md.
 
 ## Resolve mode
 
@@ -187,14 +226,17 @@ X"). Inside the repo the expert handles most; resolve is for its escalations
 and pre-expert repos.
 
 1. Collect questions: the user's, plus `<root>/OPEN_QUESTIONS.md`, else the
-   `[<slug>, open-question]` items in remind-me.
+   project's open questions in remind-me (`memory_type: question`, and older
+   `[<slug>, open-question]` action items).
 2. Answer from the record: pack, then remind-me (`include_raw: true`), then the
    original chat at the `Design chat:` link. Tag each. Ask anything still `[open]`
    in one batched `AskUserQuestion`. Say plainly when the design never
    considered a question; that is how design gaps surface.
-3. Write back as step 6: `remind_me_add` only `[stated]`/`[agreed]`, and
-   `remind_me_resolve` each settled item. Repo reachable: rows in DECISIONS.md /
-   QA.md, tick OPEN_QUESTIONS.md, PR from a branch. Else write
+3. Write back as step 6: log each answer as a decision whose `answers` names
+   the question, so the question reads answered in the export, and
+   `remind_me_resolve` any older `open-question` action item it settles. Repo reachable:
+   regenerate DECISIONS.md and OPEN_QUESTIONS.md, add QA.md entries, PR from a
+   branch. Else write
    `<root>/RESOLVED-<date>.md` (answer, tag, target file) and send it.
 4. Reply with a short answered / still-open list.
 
@@ -202,7 +244,8 @@ and pre-expert repos.
 
 A repo with the old `.claude/agents/project-expert.md` or a per-project
 CLAUDE.md block changes as one PR: rename the agent to `<slug>-expert.md`, set
-its `name`, add the remind-me load step and precedence lines from the template;
+its `name`, add the remind-me load step, precedence lines and § Log first
+record step from the template;
 replace the old block with the single "Project experts" table; keep the pack
 untouched; run acceptance. Known: PythRust (PR #100).
 

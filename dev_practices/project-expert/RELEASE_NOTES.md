@@ -6,6 +6,23 @@ this log tracks commits against `main`.
 
 ---
 
+## v2.3.0 — Log first
+**2026-12-18**
+
+- **Changed:** decisions and open questions are logged in remind-me first
+  (`decision_ref` / `question_ref` `"next"`), and the pack's DECISIONS.md and
+  OPEN_QUESTIONS.md are sealed exports of that log (`export --template decisions`
+  and `questions`), listed in `packs.tsv` with the seal check in CI. The expert
+  logs and cites the number; it never edits a generated file. Defaults are
+  logged too, tagged `default`. Card #1875, remind-me D1167.
+- **Added:** SKILL.md § Log first. Without remind-me the skill says so, writes
+  the hand-written fallback, and OPEN_QUESTIONS.md opens with an item to switch
+  the pack once remind-me is reachable. A hand-written pack already in a repo is
+  not converted in a refresh or resolve: new entries get index rows until its
+  own switch PR.
+
+---
+
 ## v2.2.0 — Reuse recorded answers
 **2026-12-16**
 
